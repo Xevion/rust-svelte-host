@@ -5,6 +5,7 @@ members = [
     "crates/mandelbrot",
     "crates/engine-quickjs",
     "crates/engine-v8",
+    "crates/engine-boa",
     "crates/server",
 ]
 

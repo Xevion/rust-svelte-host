@@ -16,6 +16,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 engine-v8 = { path = "../engine-v8", optional = true }
 engine-quickjs = { path = "../engine-quickjs", optional = true }
+engine-boa = { path = "../engine-boa", optional = true }
 
 [features]
 # Exactly one engine feature should be active (highest priority wins). `stub` runs no JS
@@ -24,3 +25,4 @@ default = ["stub"]
 stub = []
 quickjs = ["dep:engine-quickjs"]
 v8 = ["dep:engine-v8"]
+boa = ["dep:engine-boa"]

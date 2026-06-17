@@ -5,6 +5,7 @@
 
 use std::cell::RefCell;
 use std::net::SocketAddr;
+use std::panic::AssertUnwindSafe;
 use std::path::PathBuf;
 
 use axum::extract::Query;
@@ -48,7 +49,14 @@ fn make_engine() -> Box<dyn SsrEngine> {
     {
         Box::new(engine_quickjs::QuickJsEngine::new().expect("quickjs init"))
     }
-    #[cfg(all(feature = "stub", not(any(feature = "v8", feature = "quickjs"))))]
+    #[cfg(all(feature = "boa", not(any(feature = "v8", feature = "quickjs"))))]
+    {
+        Box::new(engine_boa::BoaEngine::new())
+    }
+    #[cfg(all(
+        feature = "stub",
+        not(any(feature = "v8", feature = "quickjs", feature = "boa"))
+    ))]
     {
         Box::new(StubEngine)
     }
@@ -58,16 +66,27 @@ fn make_engine() -> Box<dyn SsrEngine> {
 const ENGINE_NAME: &str = "v8 (ssr_rs)";
 #[cfg(all(feature = "quickjs", not(feature = "v8")))]
 const ENGINE_NAME: &str = "quickjs (rquickjs)";
-#[cfg(all(feature = "stub", not(any(feature = "v8", feature = "quickjs"))))]
+#[cfg(all(feature = "boa", not(any(feature = "v8", feature = "quickjs"))))]
+const ENGINE_NAME: &str = "boa";
+#[cfg(all(
+    feature = "stub",
+    not(any(feature = "v8", feature = "quickjs", feature = "boa"))
+))]
 const ENGINE_NAME: &str = "stub (no JS executed)";
 
-#[cfg(not(any(feature = "v8", feature = "quickjs", feature = "stub")))]
-compile_error!("enable exactly one engine feature: stub | quickjs | v8");
+#[cfg(not(any(feature = "v8", feature = "quickjs", feature = "boa", feature = "stub")))]
+compile_error!("enable exactly one engine feature: stub | quickjs | boa | v8");
 
 /// A no-op engine: proves the HTTP harness without compiling any JS engine.
-#[cfg(all(feature = "stub", not(any(feature = "v8", feature = "quickjs"))))]
+#[cfg(all(
+    feature = "stub",
+    not(any(feature = "v8", feature = "quickjs", feature = "boa"))
+))]
 struct StubEngine;
-#[cfg(all(feature = "stub", not(any(feature = "v8", feature = "quickjs"))))]
+#[cfg(all(
+    feature = "stub",
+    not(any(feature = "v8", feature = "quickjs", feature = "boa"))
+))]
 impl SsrEngine for StubEngine {
     fn name(&self) -> &'static str {
         ENGINE_NAME
@@ -114,19 +133,24 @@ fn bundle() -> Bundle {
     }
 }
 
+/// Contain a JS-level panic (e.g. Boa on a bundle it can't handle) so it becomes a 500
+/// rather than a dead worker. Note: a stack-overflow abort is NOT catchable here.
 fn render(req: &RenderRequest) -> anyhow::Result<RenderOutput> {
-    ENGINE.with(|cell| {
-        let mut slot = cell.borrow_mut();
-        if slot.is_none() {
-            let mut engine = make_engine();
-            engine.load(&bundle())?;
-            *slot = Some(engine);
-        } else if cfg!(debug_assertions) {
-            // Dev: re-eval the bundle each request so .svelte edits appear on refresh.
-            slot.as_mut().unwrap().load(&bundle())?;
-        }
-        slot.as_mut().unwrap().render(req)
-    })
+    std::panic::catch_unwind(AssertUnwindSafe(|| {
+        ENGINE.with(|cell| {
+            let mut slot = cell.borrow_mut();
+            if slot.is_none() {
+                let mut engine = make_engine();
+                engine.load(&bundle())?;
+                *slot = Some(engine);
+            } else if cfg!(debug_assertions) {
+                // Dev: re-eval the bundle each request so .svelte edits appear on refresh.
+                slot.as_mut().unwrap().load(&bundle())?;
+            }
+            slot.as_mut().unwrap().render(req)
+        })
+    }))
+    .unwrap_or_else(|_| Err(anyhow::anyhow!("engine panicked during render (caught)")))
 }
 
 /// Wrap `{head, body}` in a document. Props are inlined for hydration; the `</`

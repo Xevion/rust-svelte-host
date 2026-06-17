@@ -14,11 +14,13 @@ tower-http = { version = "0.6", features = ["fs", "trace"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
+engine-v8 = { path = "../engine-v8", optional = true }
 engine-quickjs = { path = "../engine-quickjs", optional = true }
 
 [features]
-# Exactly one engine feature should be active. `stub` runs no JS at all; it proves
-# the HTTP + bundle-load + asset harness in seconds, decoupled from engine compile cost.
+# Exactly one engine feature should be active (highest priority wins). `stub` runs no JS
+# at all; it proves the HTTP + bundle-load + asset harness, decoupled from engine compile cost.
 default = ["stub"]
 stub = []
 quickjs = ["dep:engine-quickjs"]
+v8 = ["dep:engine-v8"]

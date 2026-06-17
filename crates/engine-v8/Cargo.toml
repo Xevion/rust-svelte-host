@@ -1,0 +1,13 @@
+[package]
+name = "engine-v8"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+host-core.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+
+# ssr_rs wraps the v8 crate (rusty_v8) directly for synchronous Svelte SSR, the proven
+# path (it's the core of Tuono). The transitive v8 first compile is heavy (several minutes).
+ssr_rs = "0.8"

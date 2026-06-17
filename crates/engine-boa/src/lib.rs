@@ -1,8 +1,10 @@
 //! Boa: a pure-Rust JS engine. No FFI, Send + Sync, interpreter-only.
 //!
-//! boa_engine 0.21.1 aborts evaluating our compiled Svelte bundle; an internal VM
-//! `index out of bounds` while handling the bundle's `class` declarations (upstream
-//! #5351). The render test is #[ignore]d until that's resolved.
+//! Renders Svelte 5 SSR against boa_engine git `main` (the 0.21.1 release aborts,
+//! upstream #5351). Boa is a recursive tree-walking interpreter: the deeply-nested
+//! compiled bundle overflows a default (~2 MB) thread stack and aborts via SIGABRT,
+//! which catch_unwind cannot recover. So the host runs the engine on a large-stack
+//! thread (>=4 MB; 8-16 MB for headroom). Context is !Send, so it lives on that thread.
 
 use anyhow::anyhow;
 use boa_engine::{js_string, Context, JsValue, Source};
@@ -75,17 +77,26 @@ mod tests {
         )))
     }
 
-    #[ignore = "boa 0.21.1 aborts on the bundle (upstream #5351)"]
     #[test]
     fn renders_svelte_app() {
-        let mut engine = BoaEngine::new();
-        engine.load(&bundle()).expect("boa load bundle");
-        let out = engine
-            .render(&RenderRequest {
-                url: "/".into(),
-                props: serde_json::json!({ "name": "Boa" }),
+        // Boa needs a large-stack thread (the module contract); spawning one here makes the
+        // test reproducible without RUST_MIN_STACK. Context is !Send, so the engine is
+        // created, loaded, and run entirely inside the thread.
+        let out = std::thread::Builder::new()
+            .stack_size(16 * 1024 * 1024)
+            .spawn(|| {
+                let mut engine = BoaEngine::new();
+                engine.load(&bundle()).expect("boa load bundle");
+                engine
+                    .render(&RenderRequest {
+                        url: "/".into(),
+                        props: serde_json::json!({ "name": "Boa" }),
+                    })
+                    .expect("boa render")
             })
-            .expect("boa render");
+            .expect("spawn boa render thread")
+            .join()
+            .expect("boa render thread");
         assert!(out.body.contains("Hello Boa"), "body was:\n{}", out.body);
     }
 }

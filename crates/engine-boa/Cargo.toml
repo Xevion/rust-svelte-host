@@ -8,5 +8,7 @@ host-core.workspace = true
 anyhow.workspace = true
 serde_json.workspace = true
 
-# Boa: a JS engine written in pure Rust. No C build, no unsafe FFI, Send + Sync.
-boa_engine = "0.21.1"
+# Boa: a JS engine in pure Rust. No C build, no unsafe FFI, Send + Sync. Pinned to git
+# `main` (1.0.0-dev), not 0.21.1: the release aborts on our bundle (upstream #5351, fixed
+# on main). Revisit when the fix ships in a release.
+boa_engine = { git = "https://github.com/boa-dev/boa", branch = "main", version = "1.0.0-dev" }

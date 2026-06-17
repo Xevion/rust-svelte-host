@@ -1,0 +1,10 @@
+# Rust
+/target
+
+# Node / Vite
+app/node_modules
+app/dist
+
+# Misc
+*.log
+.DS_Store

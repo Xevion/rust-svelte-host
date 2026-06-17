@@ -1,0 +1,17 @@
+{
+  "name": "rust-svelte-host-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:client": "BUILD_TARGET=client vite build",
+    "build:server": "BUILD_TARGET=server vite build",
+    "build": "npm run build:client && npm run build:server",
+    "watch": "BUILD_TARGET=server vite build --watch"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.1.2",
+    "svelte": "^5.56.3",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.16"
+  }
+}

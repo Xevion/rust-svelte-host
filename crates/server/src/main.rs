@@ -40,13 +40,28 @@ thread_local! {
 }
 
 fn make_engine() -> Box<dyn SsrEngine> {
-    Box::new(StubEngine)
+    #[cfg(feature = "quickjs")]
+    {
+        Box::new(engine_quickjs::QuickJsEngine::new().expect("quickjs init"))
+    }
+    #[cfg(all(feature = "stub", not(feature = "quickjs")))]
+    {
+        Box::new(StubEngine)
+    }
 }
 
+#[cfg(feature = "quickjs")]
+const ENGINE_NAME: &str = "quickjs (rquickjs)";
+#[cfg(all(feature = "stub", not(feature = "quickjs")))]
 const ENGINE_NAME: &str = "stub (no JS executed)";
 
+#[cfg(not(any(feature = "quickjs", feature = "stub")))]
+compile_error!("enable exactly one engine feature: stub | quickjs");
+
 /// A no-op engine: proves the HTTP harness without compiling any JS engine.
+#[cfg(all(feature = "stub", not(feature = "quickjs")))]
 struct StubEngine;
+#[cfg(all(feature = "stub", not(feature = "quickjs")))]
 impl SsrEngine for StubEngine {
     fn name(&self) -> &'static str {
         ENGINE_NAME

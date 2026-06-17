@@ -1,0 +1,12 @@
+[package]
+name = "engine-quickjs"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+host-core.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+
+# QuickJS: interpreter, no JIT. Near-zero startup, a few MB of memory, fast C build.
+rquickjs = "0.12"

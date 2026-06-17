@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/host-core",
     "crates/mandelbrot",
+    "crates/engine-quickjs",
     "crates/server",
 ]
 
@@ -12,7 +13,14 @@ anyhow = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
-# The fractal is a per-pixel hot loop; keep it optimized even in dev so the
-# explorer stays interactive without slowing the rest of the edit cycle.
+# Cap debug optimization on our own crates so the edit->run loop stays fast, but keep
+# dependencies optimized so the embedded engines aren't unusably slow in dev.
+[profile.dev]
+opt-level = 0
+
+[profile.dev.package."*"]
+opt-level = 2
+
+# The fractal is a per-pixel hot loop; keep it fully optimized even in dev.
 [profile.dev.package.mandelbrot]
 opt-level = 3

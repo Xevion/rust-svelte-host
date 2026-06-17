@@ -1,9 +1,17 @@
 [workspace]
 resolver = "2"
-members = ["crates/host-core"]
+members = [
+    "crates/host-core",
+    "crates/mandelbrot",
+]
 
 [workspace.dependencies]
 host-core = { path = "crates/host-core" }
 anyhow = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+# The fractal is a per-pixel hot loop; keep it optimized even in dev so the
+# explorer stays interactive without slowing the rest of the edit cycle.
+[profile.dev.package.mandelbrot]
+opt-level = 3

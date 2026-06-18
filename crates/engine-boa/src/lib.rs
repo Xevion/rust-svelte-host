@@ -28,6 +28,19 @@ impl BoaEngine {
     }
 }
 
+impl BoaEngine {
+    /// Drain the job queue (Promise reactions). Boa queues `.then` continuations as jobs;
+    /// `run_jobs` empties the queue, but only when the host calls it — there is no timer or
+    /// I/O loop. Looped a few times defensively in case a job enqueues another.
+    pub fn pump(&mut self) {
+        for _ in 0..16 {
+            if self.context.run_jobs().is_err() {
+                break;
+            }
+        }
+    }
+}
+
 impl SsrEngine for BoaEngine {
     fn name(&self) -> &'static str {
         "boa"

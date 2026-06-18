@@ -8,6 +8,7 @@ members = [
     "crates/engine-boa",
     "crates/server",
     "crates/bench",
+    "crates/probe",
 ]
 
 [workspace.dependencies]

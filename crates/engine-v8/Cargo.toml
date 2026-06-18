@@ -11,3 +11,6 @@ serde_json.workspace = true
 # ssr_rs wraps the v8 crate (rusty_v8) directly for synchronous Svelte SSR, the proven
 # path (it's the core of Tuono). The transitive v8 first compile is heavy (several minutes).
 ssr_rs = "0.8"
+
+[dev-dependencies]
+v8 = "135.1.1"

@@ -1,0 +1,22 @@
+[package]
+name = "probe"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+host-core.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+
+engine-v8 = { path = "../engine-v8", optional = true }
+engine-quickjs = { path = "../engine-quickjs", optional = true }
+engine-boa = { path = "../engine-boa", optional = true }
+
+[features]
+# Mirrors the server/bench: one engine per build. `just probe` runs this once per engine and
+# the aggregator diffs the per-engine JSON into the cross-engine capability matrix.
+default = ["stub"]
+stub = []
+quickjs = ["dep:engine-quickjs"]
+v8 = ["dep:engine-v8"]
+boa = ["dep:engine-boa"]

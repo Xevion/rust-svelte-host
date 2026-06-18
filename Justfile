@@ -33,6 +33,18 @@ bench:
     cargo run -q -p bench --release --no-default-features --features v8
     cargo run -q -p bench --release --no-default-features --features boa
 
+# Probe every engine's JS capability surface and regenerate the matrix in docs/capability-matrix.md.
+# The 3 in-process engines run here; the Bun column comes from the external fork consumer (F12) —
+# set RSH_BUN_CONSUMER (binary) + RSH_BUN_CWD (a dir with node_modules for the npm probe) to refresh
+# it, else the committed probes/results/bun.raw is reused.
+probe:
+    mkdir -p probes/results
+    cargo run -q -p probe --no-default-features --features quickjs > probes/results/quickjs.json
+    cargo run -q -p probe --no-default-features --features boa > probes/results/boa.json
+    cargo run -q -p probe --no-default-features --features v8 > probes/results/v8.json
+    [ -n "${RSH_BUN_CONSUMER:-}" ] && env -C "${RSH_BUN_CWD:-.}" "$RSH_BUN_CONSUMER" "$PWD/probes/suite.js" '{"phase":"sync"};{"phase":"async-start"};@tick;@tick;@tick;@tick;{"phase":"async-collect"};@await:{"phase":"await","which":"subtle"};@await:{"phase":"await","which":"fetch"}' > probes/results/bun.raw || true
+    node probes/aggregate.mjs
+
 # Typecheck the workspace.
 check:
     cargo check --workspace

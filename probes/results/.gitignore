@@ -1,0 +1,6 @@
+# In-process engine results regenerate via `just probe`; only the external Bun capture
+# (bun.raw — needs the fork consumer, can't regenerate here) is worth tracking.
+quickjs.json
+boa.json
+v8.json
+MATRIX.md

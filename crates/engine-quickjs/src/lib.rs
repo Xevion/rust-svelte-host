@@ -24,6 +24,22 @@ impl QuickJsEngine {
     }
 }
 
+impl QuickJsEngine {
+    /// Drain the job queue (Promise reactions / microtasks). QuickJS schedules `.then`
+    /// callbacks as "pending jobs"; nothing fires them unless the host pumps — there is no
+    /// timer or I/O loop. Bounded so a runaway job can't hang a caller. This is the entire
+    /// async story for a bare engine: microtasks run, but only because we drive them.
+    pub fn pump(&mut self) {
+        for _ in 0..100_000 {
+            match self._runtime.execute_pending_job() {
+                Ok(true) => continue,
+                Ok(false) => break,
+                Err(_) => continue,
+            }
+        }
+    }
+}
+
 impl SsrEngine for QuickJsEngine {
     fn name(&self) -> &'static str {
         "quickjs (rquickjs)"

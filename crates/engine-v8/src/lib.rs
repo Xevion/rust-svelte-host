@@ -65,17 +65,29 @@ mod tests {
         )))
     }
 
+    fn explorer_request() -> RenderRequest {
+        RenderRequest {
+            url: "/".into(),
+            props: serde_json::json!({
+                "viewport": { "cx": -0.6, "cy": 0.0, "scale": 0.0045, "maxIter": 300, "width": 900, "height": 600 },
+                "image": "data:image/png;base64,iVBORw0KGgo=",
+                "discoveries": [{
+                    "id": 1, "name": "seahorse valley", "cx": -0.743, "cy": 0.131,
+                    "scale": 0.00001, "maxIter": 500, "createdMs": 1_699_999_000_000u64,
+                    "mine": true, "thumb": "data:image/png;base64,iVBORw0KGgo="
+                }],
+                "serverTimeMs": 1_700_000_000_000u64,
+            }),
+        }
+    }
+
     #[test]
     fn renders_svelte_app_with_props() {
         let mut engine = V8Engine::new();
         engine.load(&bundle()).expect("v8 load bundle");
-        let out = engine
-            .render(&RenderRequest {
-                url: "/".into(),
-                props: serde_json::json!({ "name": "V8" }),
-            })
-            .expect("v8 render");
-        // The greeting only carries the name if props crossed ssr_rs.
-        assert!(out.body.contains("Hello V8"), "props did not cross ssr_rs:\n{}", out.body);
+        let out = engine.render(&explorer_request()).expect("v8 render");
+        // The gallery only renders if the discoveries array crossed ssr_rs.
+        assert!(out.body.contains("Mandelbrot Explorer"), "body was:\n{}", out.body);
+        assert!(out.body.contains("seahorse valley"), "props did not cross ssr_rs");
     }
 }

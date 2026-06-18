@@ -77,6 +77,22 @@ mod tests {
         )))
     }
 
+    fn explorer_request() -> RenderRequest {
+        RenderRequest {
+            url: "/".into(),
+            props: serde_json::json!({
+                "viewport": { "cx": -0.6, "cy": 0.0, "scale": 0.0045, "maxIter": 300, "width": 900, "height": 600 },
+                "image": "data:image/png;base64,iVBORw0KGgo=",
+                "discoveries": [{
+                    "id": 1, "name": "seahorse valley", "cx": -0.743, "cy": 0.131,
+                    "scale": 0.00001, "maxIter": 500, "createdMs": 1_699_999_000_000u64,
+                    "mine": true, "thumb": "data:image/png;base64,iVBORw0KGgo="
+                }],
+                "serverTimeMs": 1_700_000_000_000u64,
+            }),
+        }
+    }
+
     #[test]
     fn renders_svelte_app() {
         // Boa needs a large-stack thread (the module contract); spawning one here makes the
@@ -87,16 +103,12 @@ mod tests {
             .spawn(|| {
                 let mut engine = BoaEngine::new();
                 engine.load(&bundle()).expect("boa load bundle");
-                engine
-                    .render(&RenderRequest {
-                        url: "/".into(),
-                        props: serde_json::json!({ "name": "Boa" }),
-                    })
-                    .expect("boa render")
+                engine.render(&explorer_request()).expect("boa render")
             })
             .expect("spawn boa render thread")
             .join()
             .expect("boa render thread");
-        assert!(out.body.contains("Hello Boa"), "body was:\n{}", out.body);
+        assert!(out.body.contains("Mandelbrot Explorer"), "body was:\n{}", out.body);
+        assert!(out.body.contains("seahorse valley"), "gallery did not render");
     }
 }

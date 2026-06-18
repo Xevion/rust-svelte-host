@@ -16,9 +16,17 @@ if (typeof render !== "function") {
   process.exit(1);
 }
 
-const out = JSON.parse(render(JSON.stringify({ name: "Rust" })));
-if (!out.body?.includes("Hello Rust")) {
-  console.error("FAIL: render did not greet. Got body:\n" + out.body);
+const props = {
+  viewport: { cx: -0.6, cy: 0, scale: 0.0045, maxIter: 300, width: 900, height: 600 },
+  image: "data:image/png;base64,iVBORw0KGgo=",
+  discoveries: [
+    { id: 1, name: "seahorse valley", cx: -0.743, cy: 0.131, scale: 1e-5, maxIter: 500, createdMs: 1.7e12, mine: true, thumb: "data:," },
+  ],
+  serverTimeMs: 1.7e12,
+};
+const out = JSON.parse(render(JSON.stringify(props)));
+if (!out.body?.includes("Mandelbrot Explorer") || !out.body.includes("seahorse valley")) {
+  console.error("FAIL: render did not produce the explorer. Got body:\n" + out.body);
   process.exit(1);
 }
 

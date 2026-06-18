@@ -1,0 +1,23 @@
+[package]
+name = "bench"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+host-core.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+mandelbrot = { path = "../mandelbrot" }
+
+engine-v8 = { path = "../engine-v8", optional = true }
+engine-quickjs = { path = "../engine-quickjs", optional = true }
+engine-boa = { path = "../engine-boa", optional = true }
+
+[features]
+# Mirrors the server: one engine per build, so `just bench` runs this once per engine and
+# the numbers line up against the same workload.
+default = ["stub"]
+stub = []
+quickjs = ["dep:engine-quickjs"]
+v8 = ["dep:engine-v8"]
+boa = ["dep:engine-boa"]

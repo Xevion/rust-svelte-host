@@ -25,6 +25,14 @@ smoke:
 run engine="stub":
     cargo run -p server --no-default-features --features {{engine}}
 
+# Benchmark each engine against the explorer render (cold init, eval, render p50/p99, RSS).
+# Release build so the numbers are real; one process per engine (one engine per build).
+bench:
+    cd app && npm run build
+    cargo run -q -p bench --release --no-default-features --features quickjs
+    cargo run -q -p bench --release --no-default-features --features v8
+    cargo run -q -p bench --release --no-default-features --features boa
+
 # Typecheck the workspace.
 check:
     cargo check --workspace

@@ -1,0 +1,29 @@
+[package]
+name = "boundary"
+version = "0.1.0"
+edition = "2021"
+
+# The Rust<->JS boundary harness. Unlike bench/probe, this does NOT go through the
+# `ssr_render` contract or the `SsrEngine` trait — it drives each engine's raw bindings
+# (rusty_v8, rquickjs, boa) directly, because the questions here are about the membrane
+# itself: zero-copy struct access and genuine JS->Rust interop, neither of which the
+# string-in/string-out SSR contract can express.
+
+[dependencies]
+anyhow.workspace = true
+
+# One engine per build, like the server/bench/probe. We talk to the raw crates, not the
+# engine-* wrappers, so we can reach FunctionTemplate/External (v8) and capturing closures
+# (rquickjs) — the binding surfaces the SsrEngine trait deliberately hides.
+v8 = { version = "135.1.1", optional = true }
+rquickjs = { version = "0.12", optional = true }
+boa_engine = { git = "https://github.com/boa-dev/boa", branch = "main", version = "1.0.0-dev", optional = true }
+# Boa's JsArrayBuffer::from_byte_block wants its 64-byte-aligned vec; pinned to Boa's resolved version.
+aligned-vec = { version = "0.6.4", optional = true }
+
+[features]
+default = ["stub"]
+stub = []
+quickjs = ["dep:rquickjs"]
+v8 = ["dep:v8"]
+boa = ["dep:boa_engine", "dep:aligned-vec"]

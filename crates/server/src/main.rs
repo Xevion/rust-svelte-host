@@ -272,9 +272,13 @@ fn make_engine() -> Box<dyn SsrEngine> {
     {
         Box::new(engine_boa::BoaEngine::new())
     }
+    #[cfg(all(feature = "deno", not(any(feature = "v8", feature = "quickjs", feature = "boa"))))]
+    {
+        Box::new(engine_deno::DenoEngine::new())
+    }
     #[cfg(all(
         feature = "stub",
-        not(any(feature = "v8", feature = "quickjs", feature = "boa"))
+        not(any(feature = "v8", feature = "quickjs", feature = "boa", feature = "deno"))
     ))]
     {
         Box::new(StubEngine)
@@ -287,24 +291,26 @@ const ENGINE_NAME: &str = "v8 (ssr_rs)";
 const ENGINE_NAME: &str = "quickjs (rquickjs)";
 #[cfg(all(feature = "boa", not(any(feature = "v8", feature = "quickjs"))))]
 const ENGINE_NAME: &str = "boa";
+#[cfg(all(feature = "deno", not(any(feature = "v8", feature = "quickjs", feature = "boa"))))]
+const ENGINE_NAME: &str = "deno (deno_core)";
 #[cfg(all(
     feature = "stub",
-    not(any(feature = "v8", feature = "quickjs", feature = "boa"))
+    not(any(feature = "v8", feature = "quickjs", feature = "boa", feature = "deno"))
 ))]
 const ENGINE_NAME: &str = "stub (no JS executed)";
 
-#[cfg(not(any(feature = "v8", feature = "quickjs", feature = "boa", feature = "stub")))]
-compile_error!("enable exactly one engine feature: stub | quickjs | boa | v8");
+#[cfg(not(any(feature = "v8", feature = "quickjs", feature = "boa", feature = "deno", feature = "stub")))]
+compile_error!("enable exactly one engine feature: stub | quickjs | boa | deno | v8");
 
 /// A no-op engine: proves the HTTP harness without compiling any JS engine.
 #[cfg(all(
     feature = "stub",
-    not(any(feature = "v8", feature = "quickjs", feature = "boa"))
+    not(any(feature = "v8", feature = "quickjs", feature = "boa", feature = "deno"))
 ))]
 struct StubEngine;
 #[cfg(all(
     feature = "stub",
-    not(any(feature = "v8", feature = "quickjs", feature = "boa"))
+    not(any(feature = "v8", feature = "quickjs", feature = "boa", feature = "deno"))
 ))]
 impl SsrEngine for StubEngine {
     fn name(&self) -> &'static str {

@@ -82,9 +82,22 @@ fn run() {
     emit(sync, async_results);
 }
 
+#[cfg(all(feature = "deno", not(any(feature = "v8", feature = "quickjs", feature = "boa"))))]
+fn run() {
+    // deno_core is V8-based but, unlike ssr_rs, exposes a sync microtask pump — so it drives the
+    // async sweep like QuickJS/Boa (pump, then collect), not via the Promise-return trick.
+    let mut engine = engine_deno::DenoEngine::new();
+    engine.load(&host_core::Bundle::Path(suite_path())).expect("load suite");
+    let sync = phase(&mut engine, json!({ "phase": "sync" }));
+    phase(&mut engine, json!({ "phase": "async-start" }));
+    engine.pump();
+    let async_results = phase(&mut engine, json!({ "phase": "async-collect" }));
+    emit(sync, async_results);
+}
+
 #[cfg(all(
     feature = "stub",
-    not(any(feature = "v8", feature = "quickjs", feature = "boa"))
+    not(any(feature = "v8", feature = "quickjs", feature = "boa", feature = "deno"))
 ))]
 fn run() {
     // No JS engine — the stub renders canned output. Emit an empty result so the aggregator can
@@ -98,11 +111,13 @@ const ENGINE_NAME: &str = "v8 (ssr_rs)";
 const ENGINE_NAME: &str = "quickjs (rquickjs)";
 #[cfg(all(feature = "boa", not(any(feature = "v8", feature = "quickjs"))))]
 const ENGINE_NAME: &str = "boa";
+#[cfg(all(feature = "deno", not(any(feature = "v8", feature = "quickjs", feature = "boa"))))]
+const ENGINE_NAME: &str = "deno (deno_core)";
 #[cfg(all(
     feature = "stub",
-    not(any(feature = "v8", feature = "quickjs", feature = "boa"))
+    not(any(feature = "v8", feature = "quickjs", feature = "boa", feature = "deno"))
 ))]
 const ENGINE_NAME: &str = "stub";
 
-#[cfg(not(any(feature = "v8", feature = "quickjs", feature = "boa", feature = "stub")))]
-compile_error!("enable exactly one engine feature: stub | quickjs | boa | v8");
+#[cfg(not(any(feature = "v8", feature = "quickjs", feature = "boa", feature = "deno", feature = "stub")))]
+compile_error!("enable exactly one engine feature: stub | quickjs | boa | deno | v8");

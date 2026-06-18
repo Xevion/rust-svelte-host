@@ -19,11 +19,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RESULTS = join(ROOT, 'probes', 'results');
 const DOCS = join(ROOT, 'docs', 'capability-matrix.md');
 
-// Column order: bare -> bare -> bare+ICU -> full runtime.
+// Column order: bare -> bare -> bare+ICU -> bare+ICU+ops -> full runtime.
 const COLS = [
   { file: 'quickjs.json', label: 'quickjs' },
   { file: 'boa.json', label: 'boa' },
   { file: 'v8.json', label: 'v8' },
+  { file: 'deno.json', label: 'deno' },
   { file: 'bun.raw', label: 'bun', raw: true },
 ];
 

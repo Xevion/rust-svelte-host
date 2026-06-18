@@ -12,6 +12,7 @@ mandelbrot = { path = "../mandelbrot" }
 engine-v8 = { path = "../engine-v8", optional = true }
 engine-quickjs = { path = "../engine-quickjs", optional = true }
 engine-boa = { path = "../engine-boa", optional = true }
+engine-deno = { path = "../engine-deno", optional = true }
 
 [features]
 # Mirrors the server: one engine per build, so `just bench` runs this once per engine and
@@ -21,3 +22,4 @@ stub = []
 quickjs = ["dep:engine-quickjs"]
 v8 = ["dep:engine-v8"]
 boa = ["dep:engine-boa"]
+deno = ["dep:engine-deno"]

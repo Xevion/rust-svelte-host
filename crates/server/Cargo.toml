@@ -20,6 +20,7 @@ uuid = { version = "1.23.3", features = ["v4"] }
 engine-v8 = { path = "../engine-v8", optional = true }
 engine-quickjs = { path = "../engine-quickjs", optional = true }
 engine-boa = { path = "../engine-boa", optional = true }
+engine-deno = { path = "../engine-deno", optional = true }
 
 [features]
 # Exactly one engine feature should be active (highest priority wins). `stub` runs no JS
@@ -29,3 +30,4 @@ stub = []
 quickjs = ["dep:engine-quickjs"]
 v8 = ["dep:engine-v8"]
 boa = ["dep:engine-boa"]
+deno = ["dep:engine-deno"]

@@ -6,9 +6,11 @@ members = [
     "crates/engine-quickjs",
     "crates/engine-v8",
     "crates/engine-boa",
+    "crates/engine-deno",
     "crates/server",
     "crates/bench",
     "crates/probe",
+    "crates/boundary",
 ]
 
 [workspace.dependencies]

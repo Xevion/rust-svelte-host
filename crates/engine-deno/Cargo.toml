@@ -1,0 +1,16 @@
+[package]
+name = "engine-deno"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+host-core.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+
+# deno_core = V8 + a tokio-integrated event loop + the op system, factored as an embeddable Rust
+# crate. Pinned EXACTLY: deno_core's v8 dependency is version-locked, and only 0.342–0.345 require
+# v8 ^135.1.0 (satisfiable by ssr_rs 0.8.3's 135.1.1). 0.346+ jumps to v8 137+, which cannot coexist
+# with ssr_rs in one workspace — two `v8` versions both `links = "rusty_v8"` fail to build. 0.345.0
+# is the newest deno_core still on the v8-135 line.
+deno_core = "=0.345.0"

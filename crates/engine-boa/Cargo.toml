@@ -11,4 +11,11 @@ serde_json.workspace = true
 # Boa: a JS engine in pure Rust. No C build, no unsafe FFI, Send + Sync. Pinned to git
 # `main` (1.0.0-dev), not 0.21.1: the release aborts on our bundle (upstream #5351, fixed
 # on main). Revisit when the fix ships in a release.
-boa_engine = { git = "https://github.com/boa-dev/boa", branch = "main", version = "1.0.0-dev" }
+# `intl_bundled` flips on the `Intl` builtin + a bundled ICU4X data provider — off by default,
+# which is why the bare binding probed as Intl-less. (float16/temporal/xsum are already default.)
+boa_engine = { git = "https://github.com/boa-dev/boa", branch = "main", version = "1.0.0-dev", features = ["intl_bundled"] }
+# Boa's official WebAPI runtime layer. `register()` mounts console, btoa/atob, TextEncoder/
+# Decoder, URL(SearchParams), structuredClone, queueMicrotask, set/clearTimeout, AbortController.
+# Bare boa_engine ships none of these (they aren't engine builtins); this is the "flip on" that
+# closes most of Boa's Web-platform gap. Same git pin as boa_engine so the versions unify.
+boa_runtime = { git = "https://github.com/boa-dev/boa", branch = "main", version = "1.0.0-dev" }

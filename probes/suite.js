@@ -81,7 +81,9 @@
     ['intl', 'Intl.NumberFormat', function () { if (typeof Intl === 'undefined' || !Intl.NumberFormat) return ABSENT; var s = new Intl.NumberFormat('en-US').format(1234.5); return det(s === '1,234.5', s); }],
     ['intl', 'Intl.NumberFormat currency', function () { if (typeof Intl === 'undefined' || !Intl.NumberFormat) return ABSENT; var s = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(5); return det(/€/.test(s), s); }],
     ['intl', 'Intl.DateTimeFormat timeZone', function () { if (typeof Intl === 'undefined' || !Intl.DateTimeFormat) return ABSENT; var s = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(0)); return det(true, 'epoch@Tokyo=' + s); }],
-    ['intl', 'Date.toLocaleString timeZone', function () { var s = new Date(0).toLocaleString('en-US', { timeZone: 'America/New_York' }); return det(/1969|1970/.test(s), s); }],
+    // Epoch (1970-01-01T00:00Z) in New York is 1969-12-31 19:00, so the tz signal is the day
+    // rolling back to 12/31 — not the year string (Intl renders it 2-digit, e.g. "12/31/69").
+    ['intl', 'Date.toLocaleString timeZone', function () { var s = new Date(0).toLocaleString('en-US', { timeZone: 'America/New_York' }); return det(/12\/31|1969/.test(s), s); }],
     ['intl', 'Intl.Collator (locale sort)', function () { if (typeof Intl === 'undefined' || !Intl.Collator) return ABSENT; var arr = ['z', 'a', 'ä']; arr.sort(new Intl.Collator('de').compare); return det(true, arr.join('')); }],
     ['intl', 'Intl.PluralRules', function () { if (typeof Intl === 'undefined' || !Intl.PluralRules) return ABSENT; return det(true, new Intl.PluralRules('en').select(1) + '/' + new Intl.PluralRules('en').select(2)); }],
     ['intl', 'Intl.RelativeTimeFormat', function () { if (typeof Intl === 'undefined' || !Intl.RelativeTimeFormat) return ABSENT; return det(true, new Intl.RelativeTimeFormat('en').format(-1, 'day')); }],

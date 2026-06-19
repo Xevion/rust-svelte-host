@@ -5,9 +5,17 @@
 //! compiled bundle overflows a default (~2 MB) thread stack and aborts via SIGABRT,
 //! which catch_unwind cannot recover. So the host runs the engine on a large-stack
 //! thread (>=4 MB; 8-16 MB for headroom). Context is !Send, so it lives on that thread.
+//!
+//! The context mounts `boa_runtime` — Boa's official WebAPI layer — so the engine isn't bare:
+//! `register()` installs console, btoa/atob, TextEncoder/Decoder, URL(SearchParams),
+//! structuredClone, queueMicrotask, set/clearTimeout and AbortController. None of those are
+//! engine builtins; without this layer Boa probes as Web-platform-less. Paired with the
+//! `intl_bundled` feature (ICU4X data), this is how Boa is *meant* to be deployed, so the
+//! capability matrix measures that config rather than the stripped binding.
 
 use anyhow::anyhow;
 use boa_engine::{js_string, Context, JsValue, Source};
+use boa_runtime::extensions::ConsoleExtension;
 use host_core::{Bundle, RenderOutput, RenderRequest, SsrEngine};
 
 pub struct BoaEngine {
@@ -22,9 +30,12 @@ impl Default for BoaEngine {
 
 impl BoaEngine {
     pub fn new() -> Self {
-        Self {
-            context: Context::default(),
-        }
+        let mut context = Context::default();
+        // Mount the default WebAPI extension set + a console. Infallible on a fresh context
+        // (nothing is registered yet), so a failure here is a logic bug, not a runtime condition.
+        boa_runtime::register(ConsoleExtension::default(), None, &mut context)
+            .expect("boa_runtime: register WebAPI extensions on a fresh context");
+        Self { context }
     }
 }
 

@@ -9,8 +9,32 @@ anyhow.workspace = true
 serde_json.workspace = true
 
 # deno_core = V8 + a tokio-integrated event loop + the op system, factored as an embeddable Rust
-# crate. Pinned EXACTLY: deno_core's v8 dependency is version-locked, and only 0.342–0.345 require
+# crate. Pinned EXACTLY: deno_core's v8 dependency is version-locked, and 0.342–0.345 require
 # v8 ^135.1.0 (satisfiable by ssr_rs 0.8.3's 135.1.1). 0.346+ jumps to v8 137+, which cannot coexist
-# with ssr_rs in one workspace — two `v8` versions both `links = "rusty_v8"` fail to build. 0.345.0
-# is the newest deno_core still on the v8-135 line.
-deno_core = "=0.345.0"
+# with ssr_rs in one workspace — two `v8` versions both `links = "rusty_v8"` fail to build.
+#
+# 0.344.1 (not 0.345.0): the published `deno_*` *extension* crates skipped deno_core 0.345/0.346
+# entirely (deno_web went 0.344 → 0.347), so 0.344 is the newest version in the v8-135 window that a
+# full extension set actually targets. 0.344.1 keeps v8 at 135.1.1. The exact extension versions
+# below all pin `deno_core ^0.344.0`.
+deno_core = "=0.344.1"
+
+# The Web-platform extension crates — the à-la-carte runtime layer that bare deno_core omits (F17).
+# Each ships ops + ESM modules that deno_core evaluates at init; mounting them gives the SSR isolate
+# the real Web platform (URL, encoding, crypto, streams, timers, fetch) instead of pure-ECMAScript.
+# Versions are the ones targeting deno_core 0.344 (the set releases in lockstep; mismatches won't
+# resolve). deno_webidl is the shared base the others import.
+deno_webidl = "=0.204.0"
+deno_console = "=0.204.0"
+deno_url = "=0.204.0"
+deno_web = "=0.235.0"
+deno_crypto = "=0.218.0"
+# fetch/Response/Headers/FormData (deno_fetch =0.228.0) is deliberately NOT mounted (F18). It cascades
+# into deno_net (a second NetPermissions impl + cert-store state) and pulls Deno's whole HTTP/TLS/DNS
+# stack (hyper, rustls, ring) for 3 sync cells — and fetch() can't resolve offline anyway. The recipe
+# is mapped in F18 if it's ever wanted; the cost isn't justified for a capability PoC.
+
+# A current-thread tokio runtime to drive `JsRuntime::run_event_loop` (timers + async I/O + fetch).
+# Bare-engine renders are sync and need none of this; the event loop is what lifts deno above the
+# other bare engines for the async probes.
+tokio = { version = "1", features = ["rt", "time"] }

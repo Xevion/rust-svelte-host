@@ -2,7 +2,7 @@
 //! embeddable Rust crate. It's the same V8 ssr_rs links — but where ssr_rs *seals* the isolate
 //! (only `add_global_fn`), deno_core hands us the full `HandleScope`, the op system, and — the point
 //! of this crate — the à-la-carte **host extensions** (`deno_web`/`deno_url`/`deno_crypto`/...). This
-//! is the deno equivalent of mounting `boa_runtime` (capability matrix F17): bare deno_core ships
+//! is the deno equivalent of mounting `boa_runtime`: bare deno_core ships
 //! only `queueMicrotask` + a core console; the Web platform lives in extension crates you mount.
 //!
 //! We mount `deno_webidl` + `deno_console` + `deno_url` + `deno_web` + `deno_crypto` and a small
@@ -12,7 +12,7 @@
 //! real Web platform (URL, TextEncoder, structuredClone, timers, crypto, streams, ...) instead of
 //! pure-ECMAScript only. Timers/async resolve when the host drives `run_event_loop` (see `pump`).
 //!
-//! Version-lock (F16/F17): deno_core pins an exact `v8`, and the `deno_*` extension crates release in
+//! Version-lock: deno_core pins an exact `v8`, and the `deno_*` extension crates release in
 //! lockstep with deno_core. The published extensions skipped deno_core 0.345/0.346, so we pin
 //! **deno_core 0.344.1** — the newest version in the v8-135 window (unifies with ssr_rs 135.1.1 in one
 //! workspace) that a full extension set targets. All extension versions are pinned in Cargo.toml.

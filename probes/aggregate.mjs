@@ -1,7 +1,7 @@
 // Fold the per-engine probe results into one cross-engine capability matrix. Reads the Rust
 // harness output (probes/results/{quickjs,boa,v8}.json — each {engine, sync, async}) and the
 // Bun consumer's raw stdout (probes/results/bun.raw), prints a terminal summary, and rewrites
-// the matrix between the <!-- PROBE-MATRIX --> markers in docs/capability-matrix.md.
+// the capability matrix between its <!-- PROBE-MATRIX --> markers.
 //
 // The point of the `kind` column: an `absent` cell is not uniform. It says what it would take
 // to get the feature where it's missing —
@@ -139,7 +139,7 @@ for (const key of order) {
 }
 console.log('absent cells by kind:', Object.entries(byKind).map(([k, v]) => `${k}=${v.absentCells}`).join('  '));
 
-// Inject into the docs file between markers (or tell the user where to add them).
+// Inject into the matrix file between markers (or tell the user where to add them).
 if (existsSync(DOCS)) {
   const doc = readFileSync(DOCS, 'utf8');
   const re = /<!-- PROBE-MATRIX:START[\s\S]*?<!-- PROBE-MATRIX:END -->/;

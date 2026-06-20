@@ -19,7 +19,7 @@ serde_json.workspace = true
 # below all pin `deno_core ^0.344.0`.
 deno_core = "=0.344.1"
 
-# The Web-platform extension crates — the à-la-carte runtime layer that bare deno_core omits (F17).
+# The Web-platform extension crates — the à-la-carte runtime layer that bare deno_core omits.
 # Each ships ops + ESM modules that deno_core evaluates at init; mounting them gives the SSR isolate
 # the real Web platform (URL, encoding, crypto, streams, timers, fetch) instead of pure-ECMAScript.
 # Versions are the ones targeting deno_core 0.344 (the set releases in lockstep; mismatches won't
@@ -29,10 +29,10 @@ deno_console = "=0.204.0"
 deno_url = "=0.204.0"
 deno_web = "=0.235.0"
 deno_crypto = "=0.218.0"
-# fetch/Response/Headers/FormData (deno_fetch =0.228.0) is deliberately NOT mounted (F18). It cascades
+# fetch/Response/Headers/FormData (deno_fetch =0.228.0) is deliberately NOT mounted. It cascades
 # into deno_net (a second NetPermissions impl + cert-store state) and pulls Deno's whole HTTP/TLS/DNS
-# stack (hyper, rustls, ring) for 3 sync cells — and fetch() can't resolve offline anyway. The recipe
-# is mapped in F18 if it's ever wanted; the cost isn't justified for a capability PoC.
+# stack (hyper, rustls, ring) for 3 sync cells — and fetch() can't resolve offline anyway. The cost
+# isn't justified for a capability PoC.
 
 # A current-thread tokio runtime to drive `JsRuntime::run_event_loop` (timers + async I/O + fetch).
 # Bare-engine renders are sync and need none of this; the event loop is what lifts deno above the

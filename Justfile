@@ -41,8 +41,8 @@ boundary:
     cargo run -q -p boundary --release --no-default-features --features quickjs
     cargo run -q -p boundary --release --no-default-features --features boa
 
-# Probe every engine's JS capability surface and regenerate the matrix in docs/capability-matrix.md.
-# The 3 in-process engines run here; the Bun column comes from the external fork consumer (F12) —
+# Probe every engine's JS capability surface and regenerate the capability matrix.
+# The 4 in-process engines run here; the Bun column comes from the external fork consumer —
 # set RSH_BUN_CONSUMER (binary) + RSH_BUN_CWD (a dir with node_modules for the npm probe) to refresh
 # it, else the committed probes/results/bun.raw is reused.
 probe:
